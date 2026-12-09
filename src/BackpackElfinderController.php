@@ -46,6 +46,56 @@ class BackpackElfinderController extends \Barryvdh\Elfinder\ElfinderController
             ->with($this->getViewVars());
     }
 
+    public function showConnector()
+    {
+        $config = $this->app['config'];
+        $allowedExtensions = $config->get('elfinder.allowed_upload_extensions');
+        $rootOptions = (array) $config->get('elfinder.root_options', []);
+
+        $config->set('elfinder.root_options', $this->withFileNameValidation($rootOptions, $allowedExtensions));
+
+        // roots and disks that define their own `acceptedName` override the one in `root_options`
+        foreach (['roots', 'disks'] as $key) {
+            $roots = $config->get('elfinder.'.$key);
+
+            if (! is_array($roots)) {
+                continue;
+            }
+
+            foreach ($roots as $name => $root) {
+                if (is_array($root) && array_key_exists('acceptedName', $root)) {
+                    $roots[$name] = $this->withFileNameValidation($root, $allowedExtensions, $rootOptions);
+                }
+            }
+
+            $config->set('elfinder.'.$key, $roots);
+        }
+
+        return parent::showConnector();
+    }
+
+    /**
+     * Make elFinder validate file names with the FileNameValidator, keeping the configured validator.
+     */
+    protected function withFileNameValidation(array $options, ?array $allowedExtensions, array $rootOptions = []): array
+    {
+        $validator = $options['acceptedName'] ?? null;
+
+        if ($validator instanceof FileNameValidator) {
+            return $options;
+        }
+
+        // elFinder validates folder names with `acceptedName` when no `acceptedDirname` is set.
+        // Folder names keep using the configured validator, the extension rules are only for files.
+        if (empty($options['acceptedDirname']) && empty($rootOptions['acceptedDirname'])) {
+            $options['acceptedDirname'] = $validator ?: FileNameValidator::defaultValidator();
+        }
+
+        $options['acceptedName'] = new FileNameValidator($validator, $allowedExtensions);
+
+        return $options;
+    }
+
     protected function getViewVars()
     {
         $dir = 'packages/barryvdh/'.$this->package;
