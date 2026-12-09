@@ -38,6 +38,8 @@ return [
     |
     */
 
+    // Every user that can access the admin panel can use the file manager. To restrict it,
+    // add your own middleware here, eg. 'can:use-file-manager'.
     'route' => [
         'prefix' => config('backpack.base.route_prefix', 'admin').'/elfinder',
         'middleware' => ['web', config('backpack.base.middleware_key', 'admin')], //Set to null to disable middleware filter
@@ -90,6 +92,21 @@ return [
     'root_options' => [
 
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Allowed Upload Extensions
+    |--------------------------------------------------------------------------
+    |
+    | The extensions files can be uploaded, created, renamed or extracted with.
+    | When null, the `backpack.crud.allowed_upload_extensions` config is used.
+    | Files that browsers can render as active content (svg, html, xml, etc.)
+    | are not allowed by default, because they can run scripts when opened.
+    | Server executable extensions (php, phar, etc.) are always rejected.
+    | eg: [...\Backpack\CRUD\app\Library\Uploaders\Support\FileExtensions::DEFAULT_ALLOWED, 'svg']
+    |
+    */
+    'allowed_upload_extensions' => null,
 
     /*
     |--------------------------------------------------------------------------

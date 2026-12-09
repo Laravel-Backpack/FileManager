@@ -6,7 +6,8 @@ Updates are provided according to table below.
 
 | Version | Security Updates   |  Feature Updates   |
 | ------- | ------------------ | ------------------ |
-| 3.x.x   | :white_check_mark: | :white_check_mark: |
+| 4.x.x   | :white_check_mark: | :white_check_mark: |
+| 3.x.x   | :x:                | :x:                |
 | 2.x.x   | :x:                | :x:                |
 | 1.x.x   | :x:                | :x:                |
 
